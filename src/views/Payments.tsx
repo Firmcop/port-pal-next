@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, Search, DollarSign, TrendingUp, TrendingDown, Clock, Printer, ArrowDownLeft, ArrowUpRight, AlertCircle, Wallet } from "lucide-react";
+import { Plus, Search, DollarSign, TrendingUp, TrendingDown, Clock, Printer, ArrowDownLeft, ArrowUpRight, AlertCircle, Wallet, PencilLine } from "lucide-react";
+import { CorrectPaymentDialog } from "@/components/finance/CorrectPaymentDialog";
 import { LumpsumPaymentDialog } from "@/components/finance/LumpsumPaymentDialog";
 import { FinanceApprovalsPanel } from "@/components/finance/FinanceApprovalsPanel";
 import { printReceipt, printVendorReceipt } from "@/lib/document-templates";
@@ -59,6 +60,7 @@ function useOpenBySearch(table: "payments" | "vendor_payments", setSearch: (v: s
 function CustomerReceiptsTab() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [correctFor, setCorrectFor] = useState<any>(null);
   useOpenBySearch("payments", setSearch);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -234,7 +236,7 @@ function CustomerReceiptsTab() {
                 <TableHead>Method</TableHead>
                 <TableHead>Reference</TableHead>
                 <TableHead>Date</TableHead>
-                <TableHead className="w-12"></TableHead>
+                <TableHead className="w-20"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -248,7 +250,14 @@ function CustomerReceiptsTab() {
                     <TableCell className="font-mono text-sm font-medium">{p.payment_number}</TableCell>
                     <TableCell className="font-mono text-sm">{p.invoices?.invoice_number ?? "—"}</TableCell>
                     <TableCell className="text-sm">{p.invoices?.customer_name ?? "—"}</TableCell>
-                    <TableCell className="text-right font-mono text-sm">{p.invoices?.currency ?? ""} {parseFloat(p.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
+                    <TableCell className="text-right font-mono text-sm">
+                      {p.invoices?.currency ?? ""} {parseFloat(p.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                      {p.corrected_from_amount != null && (
+                        <div className="text-[11px] text-muted-foreground font-sans" title={p.correction_reason ?? undefined}>
+                          corrected from {parseFloat(p.corrected_from_amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        </div>
+                      )}
+                    </TableCell>
                     <TableCell className="text-sm">{p.financial_accounts?.name ?? <span className="text-destructive text-xs">— missing —</span>}</TableCell>
                     <TableCell className="text-sm">{methodLabels[p.payment_method] ?? p.payment_method}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{p.reference_number ?? "—"}</TableCell>
@@ -267,6 +276,11 @@ function CustomerReceiptsTab() {
                       })}>
                         <Printer className="h-3.5 w-3.5" />
                       </Button>
+                      {!p.reversed_at && Number(p.amount) > 0 && (
+                        <Button size="sm" variant="ghost" title="Correct the amount" onClick={() => setCorrectFor(p)}>
+                          <PencilLine className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))
@@ -275,6 +289,7 @@ function CustomerReceiptsTab() {
           </Table>
         </CardContent>
       </Card>
+      {correctFor && <CorrectPaymentDialog payment={correctFor} onClose={() => setCorrectFor(null)} />}
     </>
   );
 }
