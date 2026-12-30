@@ -6,6 +6,7 @@ export const STAFF_ROLES = [
   "accountant",
   "hr_manager",
   "production_manager",
+  "operations_manager",
   "procurement_officer",
   "supply_chain_manager",
   "sales_manager",
@@ -25,6 +26,7 @@ export const ROLE_LABELS: Record<string, string> = {
   accountant: "Accountant",
   hr_manager: "HR Manager",
   production_manager: "Production Manager",
+  operations_manager: "Operations Manager",
   procurement_officer: "Procurement Officer",
   supply_chain_manager: "Supply Chain Manager",
   sales_manager: "Sales Manager",
@@ -36,6 +38,7 @@ export const ROLE_LABELS: Record<string, string> = {
 // Higher number = higher precedence when picking a single "primary" role
 export const ROLE_PRIORITY: Record<string, number> = {
   admin: 100,
+  operations_manager: 70,
   accountant: 60,
   hr_manager: 60,
   production_manager: 60,

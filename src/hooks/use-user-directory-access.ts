@@ -7,6 +7,7 @@ const FUNCTIONAL_SCOPE: Record<string, string[]> = {
   sales_manager: ["sales_manager", "leasing_manager", "viewer"],
   supply_chain_manager: ["supply_chain_manager", "procurement_officer", "yard_operator", "gate_clerk", "viewer"],
   production_manager: ["production_manager", "mr_supervisor", "yard_operator", "viewer"],
+  operations_manager: ["operations_manager", "production_manager", "supply_chain_manager", "procurement_officer", "mr_supervisor", "yard_operator", "gate_clerk", "viewer"],
   leasing_manager: ["leasing_manager", "sales_manager", "viewer"],
   mr_supervisor: ["mr_supervisor", "production_manager", "yard_operator", "viewer"],
 };
@@ -70,6 +71,7 @@ export const USER_DIRECTORY_ROLES = [
   "sales_manager",
   "supply_chain_manager",
   "production_manager",
+  "operations_manager",
   "leasing_manager",
   "mr_supervisor",
 ] as const;

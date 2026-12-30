@@ -303,6 +303,7 @@ export default function Approvals() {
                 </Table>
               </CardContent>
             </Card>
+            <OpsManagerLimits organizationId={org.organizationId} />
           </TabsContent>
         )}
 
@@ -420,7 +421,7 @@ function PolicyRow({ initial, onSave }: { initial: any; onSave: (v: any) => void
         <Select value={row.required_role || "admin"} onValueChange={(v) => setRow({ ...row, required_role: v })}>
           <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
           <SelectContent>
-            {["admin", "sales_manager", "supply_chain_manager", "accountant", "hr_manager", "mr_supervisor"].map((r) => (
+            {["admin", "operations_manager", "sales_manager", "supply_chain_manager", "accountant", "hr_manager", "mr_supervisor"].map((r) => (
               <SelectItem key={r} value={r}>{ROLE_LABELS[r] ?? r}</SelectItem>
             ))}
           </SelectContent>
@@ -440,5 +441,98 @@ function PolicyRow({ initial, onSave }: { initial: any; onSave: (v: any) => void
       <TableCell><Switch checked={row.enabled !== false} onCheckedChange={(v) => setRow({ ...row, enabled: v })} /></TableCell>
       <TableCell><Button size="sm" variant="outline" onClick={() => onSave(row)}><Save className="h-3 w-3" /></Button></TableCell>
     </TableRow>
+  );
+}
+
+/* ─────────── Operations manager approval limits ─────────── */
+const OPS_DOCS: { key: string; label: string }[] = [
+  { key: "purchase_order", label: "Purchase orders" },
+  { key: "quote", label: "Quotes" },
+  { key: "eir", label: "EIRs" },
+  { key: "repatriation", label: "Repatriations" },
+];
+
+function OpsManagerLimits({ organizationId }: { organizationId: string | null | undefined }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { data: rows } = useQuery({
+    queryKey: ["ops-approval-limits", organizationId],
+    enabled: !!organizationId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("operations_approval_limits").select("doc_type, max_amount").eq("organization_id", organizationId);
+      if (error) throw error;
+      return (data ?? []) as { doc_type: string; max_amount: number | null }[];
+    },
+  });
+  const [draft, setDraft] = useState<Record<string, { on: boolean; amount: string }>>({});
+  const current = (k: string) => {
+    if (draft[k]) return draft[k];
+    const r = rows?.find((x) => x.doc_type === k);
+    return { on: !!r, amount: r?.max_amount != null ? String(r.max_amount) : "" };
+  };
+  const save = useMutation({
+    mutationFn: async (k: string) => {
+      const v = current(k);
+      if (!v.on) {
+        const { error } = await (supabase as any).from("operations_approval_limits").delete().eq("organization_id", organizationId).eq("doc_type", k);
+        if (error) throw error;
+      } else {
+        const amount = v.amount.trim() === "" ? null : Number(v.amount);
+        if (amount != null && !(amount >= 0)) throw new Error("Enter a limit, or leave it empty for no cap");
+        const { error } = await (supabase as any).from("operations_approval_limits")
+          .upsert({ organization_id: organizationId, doc_type: k, max_amount: amount, updated_at: new Date().toISOString() });
+        if (error) throw error;
+      }
+    },
+    onSuccess: (_d, k) => {
+      setDraft((d) => { const n = { ...d }; delete n[k]; return n; });
+      qc.invalidateQueries({ queryKey: ["ops-approval-limits"] });
+      toast({ title: "Limit saved" });
+    },
+    onError: (e: any) => toast({ title: "Could not save", description: e.message, variant: "destructive" }),
+  });
+
+  return (
+    <Card>
+      <CardContent className="p-4 space-y-3">
+        <div>
+          <h2 className="font-semibold">Operations manager approval limits</h2>
+          <p className="text-xs text-muted-foreground">
+            What an operations manager may approve without you. Leave the amount empty for no cap. Payments, supplier payments and expenses always need an admin or the owner.
+          </p>
+        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Document</TableHead>
+              <TableHead>May approve</TableHead>
+              <TableHead className="text-right">Up to</TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {OPS_DOCS.map((d) => {
+              const v = current(d.key);
+              const set = (patch: Partial<{ on: boolean; amount: string }>) => setDraft((x) => ({ ...x, [d.key]: { ...v, ...patch } }));
+              return (
+                <TableRow key={d.key}>
+                  <TableCell className="text-sm">{d.label}</TableCell>
+                  <TableCell><Switch checked={v.on} onCheckedChange={(on) => set({ on })} /></TableCell>
+                  <TableCell className="text-right">
+                    <Input type="number" min="0" className="w-36 ml-auto text-right" placeholder="no cap" disabled={!v.on}
+                      value={v.amount} onChange={(e) => set({ amount: e.target.value })} />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button size="sm" variant="outline" disabled={!draft[d.key] || save.isPending} onClick={() => save.mutate(d.key)}>
+                      <Save className="h-3 w-3 mr-1" />Save
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
   );
 }

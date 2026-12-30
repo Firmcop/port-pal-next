@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 
 type Allowed =
   | "admin" | "org_owner" | "yard_operator" | "gate_clerk" | "viewer"
-  | "accountant" | "hr_manager" | "production_manager" | "procurement_officer"
+  | "accountant" | "hr_manager" | "production_manager" | "operations_manager" | "procurement_officer"
   | "supply_chain_manager" | "sales_manager" | "leasing_manager" | "mr_supervisor"
   | "asset_manager";
 

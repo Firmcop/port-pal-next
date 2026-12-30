@@ -12,5 +12,5 @@ const Screen = dynamic(() => import("@/views/finance/Projects"), {
 
 // Route migrated from react-router: /finance/projects
 export default function Page() {
-  return <RequireModule code={["accounting","manufacturing"]}><RequireRole roles={["org_owner","admin","viewer","accountant","sales_manager","production_manager","procurement_officer","supply_chain_manager"]}><Screen /></RequireRole></RequireModule>;
+  return <RequireModule code={["accounting","manufacturing"]}><RequireRole roles={["org_owner","admin","viewer","accountant","sales_manager","production_manager","operations_manager","procurement_officer","supply_chain_manager"]}><Screen /></RequireRole></RequireModule>;
 }

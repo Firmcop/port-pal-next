@@ -14,12 +14,12 @@ import { useOrganization } from "@/hooks/use-organization";
 
 const ROLES = [
   "admin", "yard_operator", "gate_clerk", "viewer", "customer",
-  "accountant", "hr_manager", "production_manager", "procurement_officer",
+  "accountant", "hr_manager", "production_manager", "operations_manager", "procurement_officer",
   "supply_chain_manager", "sales_manager", "leasing_manager", "mr_supervisor",
 ] as const;
 const ROLE_LABEL: Record<string, string> = {
   admin: "Admin", yard_operator: "Yard Op", gate_clerk: "Gate Clerk", viewer: "Viewer", customer: "Customer",
-  accountant: "Accountant", hr_manager: "HR", production_manager: "Production",
+  accountant: "Accountant", hr_manager: "HR", production_manager: "Production", operations_manager: "Operations",
   procurement_officer: "Procurement", supply_chain_manager: "Supply Chain",
   sales_manager: "Sales", leasing_manager: "Leasing", mr_supervisor: "M&R",
 };

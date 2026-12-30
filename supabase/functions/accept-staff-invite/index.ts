@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
     // Assign staff role(s) in the inviting company — roles in other companies are untouched
     const STAFF_ROLES = [
       "admin","yard_operator","gate_clerk","viewer",
-      "accountant","hr_manager","production_manager","procurement_officer",
+      "accountant","hr_manager","production_manager","operations_manager","procurement_officer",
       "supply_chain_manager","sales_manager","leasing_manager","mr_supervisor",
     ];
     const invitedRoles: string[] =

@@ -19716,6 +19716,7 @@ export type Database = {
         | "accountant"
         | "hr_manager"
         | "production_manager"
+        | "operations_manager"
         | "procurement_officer"
         | "supply_chain_manager"
         | "sales_manager"
@@ -20161,6 +20162,7 @@ export const Constants = {
         "accountant",
         "hr_manager",
         "production_manager",
+        "operations_manager",
         "procurement_officer",
         "supply_chain_manager",
         "sales_manager",

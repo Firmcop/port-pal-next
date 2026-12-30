@@ -5,13 +5,14 @@ import { useOrganization } from "./use-organization";
 
 export type StaffRole =
   | "admin" | "yard_operator" | "gate_clerk" | "viewer"
-  | "accountant" | "hr_manager" | "production_manager" | "procurement_officer"
+  | "accountant" | "hr_manager" | "production_manager" | "operations_manager" | "procurement_officer"
   | "supply_chain_manager" | "sales_manager" | "leasing_manager" | "mr_supervisor"
   | "asset_manager"
   | null;
 
 const ROLE_PRIORITY: Record<string, number> = {
   admin: 100,
+  operations_manager: 70,
   accountant: 60, hr_manager: 60, production_manager: 60, procurement_officer: 60,
   supply_chain_manager: 60, sales_manager: 60, leasing_manager: 60, mr_supervisor: 60,
   asset_manager: 60,
