@@ -52,3 +52,19 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT EXECUTE ON FUN
 
 -- the finance data-health view now runs with the caller's rights, not the owner's
 ALTER VIEW public.v_finance_data_health SET (security_invoker = on);
+
+-- trigger functions too: triggers do not check the caller's EXECUTE right when they fire
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN
+    SELECT p.oid::regprocedure::text AS sig FROM pg_proc p
+     WHERE p.pronamespace = 'public'::regnamespace AND p.prorettype = 'trigger'::regtype
+       AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')
+       AND has_function_privilege('anon', p.oid, 'EXECUTE')
+  LOOP
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', r.sig);
+    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon', r.sig);
+    INSERT INTO public.security_anon_revocations (signature) VALUES (r.sig) ON CONFLICT DO NOTHING;
+  END LOOP;
+END $$;
